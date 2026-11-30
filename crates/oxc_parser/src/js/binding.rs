@@ -104,8 +104,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         // In binding patterns, type annotation syntax is invalid (looks like property name)
         // Example: const { ...a: b } = {}; // Error: rest element cannot have property name
         if self.is_ts && self.at(Kind::Colon) {
+            let checkpoint = self.comment_checkpoint();
             let type_annotation = self.parse_ts_type_annotation();
             if let Some(ty) = type_annotation {
+                self.discard_comments(checkpoint);
                 self.error(diagnostics::rest_element_property_name(ty.span));
             }
         }

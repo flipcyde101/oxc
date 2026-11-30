@@ -150,6 +150,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             match self.cur_kind() {
                 Kind::Extends => {
                     let duplicate_extends = extends.is_some();
+                    let checkpoint = duplicate_extends.then(|| self.comment_checkpoint());
                     if duplicate_extends {
                         self.error(diagnostics::extends_clause_already_seen(
                             self.cur_token().span(),
@@ -161,7 +162,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                         ));
                     }
                     let parsed_extends = parse_extends_clause(self);
-                    if !duplicate_extends {
+                    if let Some(checkpoint) = checkpoint {
+                        self.discard_comments(checkpoint);
+                    } else {
                         extends = Some(parsed_extends);
                     }
                 }
@@ -203,6 +206,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         // additional entries for the existing multiple-superclass diagnostics.
         let mut extends = BufferedVec::new(ArenaVec::new_in(self));
         loop {
+            let checkpoint = (!extends.is_empty()).then(|| self.comment_checkpoint());
             let start = self.cur_start();
             let extend = self.parse_lhs_expression_or_higher();
             if self.fatal_error.is_some() {
@@ -210,6 +214,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             }
             let (extend, type_argument) = split_unparenthesized_instantiation(extend, start);
             let type_argument = type_argument.or_else(|| self.try_parse_type_arguments());
+            if let Some(checkpoint) = checkpoint {
+                self.discard_comments(checkpoint);
+            }
 
             extends.push((extend, type_argument));
 

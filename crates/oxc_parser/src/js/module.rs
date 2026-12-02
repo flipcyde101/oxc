@@ -777,11 +777,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             for decorator in &decorators {
                 self.error(diagnostics::decorators_are_not_valid_here(decorator.span));
             }
-            if let Declaration::TSInterfaceDeclaration(decl) =
-                self.parse_ts_interface_declaration(interface_start, &Modifiers::empty())
-            {
-                return ExportDefaultDeclarationKind::TSInterfaceDeclaration(decl);
-            }
+            return ExportDefaultDeclarationKind::TSInterfaceDeclaration(
+                self.parse_ts_interface_declaration(interface_start, &Modifiers::empty()),
+            );
         }
         if matches!(kind, Kind::Abstract | Kind::Async) {
             let modifier_start = self.cur_start();

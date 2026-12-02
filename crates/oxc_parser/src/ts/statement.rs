@@ -209,7 +209,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         &mut self,
         start: u32,
         modifiers: &Modifiers,
-    ) -> Declaration<'a> {
+    ) -> ArenaBox<'a, TSInterfaceDeclaration<'a>> {
         let id = self.parse_binding_identifier();
         self.check_reserved_type_name(&id, "Interface");
         let type_parameters = self.parse_ts_type_parameters_with_variance();
@@ -236,7 +236,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         if let Some((implements_kw_span, _)) = implements {
             self.error(diagnostics::interface_implements(implements_kw_span));
         }
-        Declaration::new_ts_interface_declaration(
+        TSInterfaceDeclaration::boxed(
             self.end_span(start),
             id,
             type_parameters,
@@ -628,10 +628,12 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         decorators: ArenaVec<'a, Decorator<'a>>,
     ) -> Declaration<'a> {
         let kind = self.cur_kind();
-        if kind != Kind::Class {
-            for decorator in &decorators {
-                self.error(diagnostics::decorators_are_not_valid_here(decorator.span));
-            }
+        if kind == Kind::Class {
+            let decl = self.parse_class_declaration(start, modifiers, decorators);
+            return Declaration::ClassDeclaration(decl);
+        }
+        for decorator in &decorators {
+            self.error(diagnostics::decorators_are_not_valid_here(decorator.span));
         }
         match kind {
             Kind::Var | Kind::Let | Kind::Const => {
@@ -667,10 +669,6 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                     identifier,
                     self.end_span(start),
                 ))
-            }
-            Kind::Class => {
-                let decl = self.parse_class_declaration(start, modifiers, decorators);
-                Declaration::ClassDeclaration(decl)
             }
             Kind::Import => {
                 self.verify_modifiers(
@@ -712,7 +710,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             Kind::Enum if self.is_ts => self.parse_ts_enum_declaration(start, modifiers),
             Kind::Interface if self.is_ts => {
                 self.bump_any();
-                self.parse_ts_interface_declaration(start, modifiers)
+                Declaration::TSInterfaceDeclaration(
+                    self.parse_ts_interface_declaration(start, modifiers),
+                )
             }
             _ if self.at_function_with_async() => {
                 let declare = modifiers.contains(ModifierKind::Declare);

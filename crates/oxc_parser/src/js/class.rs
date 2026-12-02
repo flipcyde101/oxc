@@ -291,9 +291,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
 
         // static { block }
         if self.at(Kind::Static) && self.lexer.peek_token().kind() == Kind::LCurly {
-            for decorator in decorators {
-                self.error(diagnostics::decorators_are_not_valid_here(decorator.span));
-            }
+            self.report_decorators_not_valid_here(decorators);
             self.verify_modifiers(
                 &modifiers,
                 ModifierKinds::none(),
@@ -352,9 +350,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         // Index signatures exist only in TypeScript. As in tsc, `[async x` starts one there, so an
         // `async x => x` computed key is an error in TypeScript.
         if self.is_ts && self.is_index_signature() {
-            for decorator in decorators {
-                self.error(diagnostics::decorators_are_not_valid_here(decorator.span));
-            }
+            self.report_decorators_not_valid_here(decorators);
 
             // No modifiers except `static` and `readonly` are valid here
             self.verify_modifiers(

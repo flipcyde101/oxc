@@ -5,6 +5,10 @@
 #![expect(clippy::mutable_key_type)]
 // Rule::from_configuration returns Result but documenting errors is not useful here.
 #![expect(clippy::missing_errors_doc)]
+#![expect(
+    clippy::try_from_instead_of_from_str,
+    reason = "Replacing TryFrom<&str> would break existing callers of the linter API"
+)]
 
 use std::{path::Path, rc::Rc};
 
@@ -955,6 +959,10 @@ impl Linter {
             }
             Err(LintFileFailure { message: error, timings }) => {
                 self.record_external_timings(rule_timing_store, external_rules, timings);
+
+                // All JS plugin diagnostics for this file are lost, including those from rules which
+                // did not throw, so we can't tell which directives would have suppressed one.
+                ctx_host.disable_directives().mark_all_disable_directives_used();
 
                 let message =
                     format!("Error running JS plugin.\nFile path: {path_string}\n{error}");

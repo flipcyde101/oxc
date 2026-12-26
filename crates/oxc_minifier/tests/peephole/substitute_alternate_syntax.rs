@@ -460,6 +460,12 @@ fn nullish_coalesce() {
 
 #[test]
 fn test_fold_arrow_function_return() {
+    test("const foo = () => void 0", "const foo = () => {}");
+    test("const foo = () => undefined", "const foo = () => {}");
+    test("const foo = value => void log(value)", "const foo = value => { log(value) }");
+    test("const foo = () => void (a(), b())", "const foo = () => { a(), b() }");
+    test("const foo = async () => void await f()", "const foo = async () => { await f() }");
+    test_same("const foo = undefined => undefined");
     test("const foo = () => { return 'baz' }", "const foo = () => 'baz'");
     test("const foo = () => { foo.foo; return 'baz' }", "const foo = () => (foo.foo, 'baz')");
 }
@@ -1280,6 +1286,23 @@ fn test_flatten_array_spread_elements() {
     test("var x=[30,40];var y = [10,...[],20,...x,50];", "var y = [10,20,30,40,50]");
     test_same("var y = [0, ...[1, , , 3]]");
     test("var y = [...[1, , ,], ...[, 2], , 2];", "var y = [...[1, , , ], void 0, 2, , 2];");
+}
+
+#[test]
+fn test_return_array_sequences() {
+    test_smallest(
+        "export function run(a,b,c){return [(c(),a),(c(),b)]}",
+        "export function run(a,b,c){return c(),c(),[a,b]}",
+    );
+    test_smallest(
+        "export function run(a,b,c){return [(c(),a),(c(a=1),b)]}",
+        "export function run(a,b,c){return c(),[a,(c(a=1),b)]}",
+    );
+    test_smallest(
+        "export function run(a,b,c){return [(c(),a.v),(c(),b)]}",
+        "export function run(a,b,c){return c(),[a.v,(c(),b)]}",
+    );
+    test_same_smallest("export function run(a,b,c){return [...a,(c(),b)]}");
 }
 
 #[test]

@@ -79,7 +79,7 @@ impl<'a> ClassProperties<'a> {
         } else {
             ctx.scoping().symbol_scope_id(symbol_id)
         };
-        ctx.scoping_mut().change_scope_parent_id(scope_id, Some(new_parent_id));
+        ctx.scoping.move_scope(scope_id, new_parent_id);
         let parent_flags = ctx.scoping().scope_flags(new_parent_id);
         let make_sloppy_mode = !parent_flags.is_strict_mode();
 
@@ -186,6 +186,9 @@ impl<'a> VisitMut<'a> for PrivateMethodVisitor<'a, '_> {
             Expression::CallExpression(call_expr) => {
                 self.super_converter
                     .transform_call_expression_for_super_member_expr(call_expr, self.ctx);
+            }
+            Expression::TaggedTemplateExpression(template) => {
+                self.super_converter.transform_super_tag(&mut template.tag, self.ctx);
             }
             // `super.prop = value`, `super.prop += value`, `super.prop ??= value`
             Expression::AssignmentExpression(_) => {

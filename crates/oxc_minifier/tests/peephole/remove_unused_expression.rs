@@ -449,6 +449,8 @@ fn test_fold_sequence_expr() {
 fn test_logical_expression() {
     test("v = function(a) { a != null && a.b() }", "v = function(a) { a?.b() }");
     test("v = function(a) { a == null || a.b() }", "v = function(a) { a?.b() }");
+    test_same("function f(x) { x != null && (x.y?.z)[key()] }");
+    test_same("function f(x) { x == null || (x.y?.z)(arg()) }");
     test_same("a != null && a.b()"); // a may have a getter
     test_same("a == null || a.b()"); // a may have a getter
     test("v = function(a) { null != a && a.b() }", "v = function(a) { a?.b() }");
@@ -621,6 +623,16 @@ fn test_remove_unused_uninitialized_module_var_expression() {
 
 #[test]
 fn test_fold_call_expression() {
+    test(
+        "export function f(foo) { Uint8Array.of(foo); BigInt64Array.of(foo); }",
+        "export function f(foo) {}",
+    );
+    test_same("Uint8Array.of(foo())");
+    test_same("Uint8Array.of(1n)");
+    test_same("BigInt64Array.of(1)");
+    test_same("BigUint64Array.of('invalid')");
+    test("Int32Array.of(1, 2)", "");
+    test("BigInt64Array.of(1n, '2')", "");
     test_same("foo()");
     test("/* @__PURE__ */ foo()", "");
     test("/* @__PURE__ */ foo(a)", "a");
@@ -889,6 +901,27 @@ fn remove_unused_assignment_expression() {
         "function foo() { bar() } foo()",
         source_type,
         &options,
+    );
+}
+
+#[test]
+fn remove_write_only_parameter_assignments() {
+    test_smallest(
+        "export function f(a,b,c){c=a();c=b();return arguments[2]}",
+        "export function f(a,b,c){return a(),b(),arguments[2]}",
+    );
+    test_smallest(
+        "export function f(a,b){return (b=a.m)()}",
+        "export function f(a,b){return (0,a.m)()}",
+    );
+    test_same_smallest("export function f(a){return (a=function(){}).name}");
+    test_same_smallest("export function f(a){return a=g(),eval('a')}");
+    test_same_smallest("export function f(a){return a=g(),()=>a}");
+    test_same_smallest("export function f(a=(b=g()),b){return a}");
+    test_same_options_source_type(
+        "function f(a){return a=g(),arguments[0]}",
+        SourceType::script(),
+        &CompressOptions::smallest(),
     );
 }
 

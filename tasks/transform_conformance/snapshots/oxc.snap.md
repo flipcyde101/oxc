@@ -1,8 +1,9 @@
 commit: 3b0ad9e9
 
-Passed: 461/520
+Passed: 477/527
 
 # All Passed:
+* babel-plugin-transform-explicit-resource-management
 * babel-plugin-transform-class-static-block
 * babel-plugin-transform-private-methods
 * babel-plugin-transform-private-property-in-object
@@ -23,20 +24,7 @@ Passed: 461/520
 * plugin-tagged-template-transform
 
 
-# babel-plugin-transform-explicit-resource-management (6/7)
-* export-class-name/input.js
-Symbol reference IDs mismatch for "C":
-after transform: SymbolId(1): [ReferenceId(1), ReferenceId(2), ReferenceId(3), ReferenceId(7)]
-rebuilt        : SymbolId(2): [ReferenceId(0), ReferenceId(5), ReferenceId(6)]
-Symbol reference IDs mismatch for "C":
-after transform: SymbolId(3): []
-rebuilt        : SymbolId(3): [ReferenceId(4)]
-Reference symbol mismatch for "C":
-after transform: SymbolId(1) "C"
-rebuilt        : SymbolId(3) "C"
-
-
-# babel-plugin-transform-class-properties (43/47)
+# babel-plugin-transform-class-properties (45/48)
 * private-field-resolve-to-method/input.js
 x Output mismatch
 
@@ -46,11 +34,8 @@ x Output mismatch
 * static-super-assignment-target/input.js
 x Output mismatch
 
-* static-super-tagged-template/input.js
-x Output mismatch
 
-
-# babel-plugin-transform-typescript (71/81)
+# babel-plugin-transform-typescript (73/81)
 * computed-constant-value/input.ts
 x Output mismatch
 
@@ -76,34 +61,10 @@ x Output mismatch
     `----
 
 
-* enum-member-reference/input.ts
-Missing ReferenceId: "Foo"
-Missing ReferenceId: "Merge"
-Missing ReferenceId: "NestInner"
-Symbol reference IDs mismatch for "x":
-after transform: SymbolId(0): [ReferenceId(2), ReferenceId(4)]
-rebuilt        : SymbolId(0): [ReferenceId(7)]
-Symbol reference IDs mismatch for "Foo":
-after transform: SymbolId(14): [ReferenceId(8), ReferenceId(9), ReferenceId(10), ReferenceId(11), ReferenceId(12), ReferenceId(13), ReferenceId(14)]
-rebuilt        : SymbolId(2): [ReferenceId(0), ReferenceId(1), ReferenceId(2), ReferenceId(3), ReferenceId(4), ReferenceId(5), ReferenceId(6), ReferenceId(8)]
-Symbol reference IDs mismatch for "Merge":
-after transform: SymbolId(16): [ReferenceId(20), ReferenceId(21), ReferenceId(22)]
-rebuilt        : SymbolId(5): [ReferenceId(16), ReferenceId(17), ReferenceId(18), ReferenceId(19)]
-Symbol reference IDs mismatch for "NestInner":
-after transform: SymbolId(18): [ReferenceId(31), ReferenceId(32), ReferenceId(33), ReferenceId(34), ReferenceId(35)]
-rebuilt        : SymbolId(9): [ReferenceId(25), ReferenceId(26), ReferenceId(28), ReferenceId(29), ReferenceId(30), ReferenceId(31)]
-
 * enum-string-alias-member/input.ts
 Symbol reference IDs mismatch for "Color":
 after transform: SymbolId(4): [ReferenceId(5), ReferenceId(6), ReferenceId(7), ReferenceId(12)]
 rebuilt        : SymbolId(0): [ReferenceId(6), ReferenceId(7), ReferenceId(8)]
-
-* enum-surrogate-string-value/input.ts
-Missing ReferenceId: "E"
-Missing ReferenceId: "E"
-Symbol reference IDs mismatch for "E":
-after transform: SymbolId(10): [ReferenceId(3), ReferenceId(4), ReferenceId(5), ReferenceId(6), ReferenceId(7), ReferenceId(8), ReferenceId(9), ReferenceId(10)]
-rebuilt        : SymbolId(1): [ReferenceId(0), ReferenceId(1), ReferenceId(2), ReferenceId(3), ReferenceId(4), ReferenceId(5), ReferenceId(6), ReferenceId(7), ReferenceId(8), ReferenceId(9)]
 
 * enum-template-literal/input.ts
 Symbol reference IDs mismatch for "Size":
@@ -132,14 +93,7 @@ rebuilt        : []
 x Output mismatch
 
 
-# babel-plugin-transform-react-jsx (56/59)
-* refresh/import-after-component/input.js
-Missing ScopeId
-Missing ReferenceId: "useFoo"
-Symbol reference IDs mismatch for "useFoo":
-after transform: SymbolId(1): [ReferenceId(1), ReferenceId(7)]
-rebuilt        : SymbolId(1): [ReferenceId(6), ReferenceId(11), ReferenceId(12)]
-
+# babel-plugin-transform-react-jsx (57/59)
 * refresh/react-refresh/includes-custom-hooks-into-the-signatures-when-commonjs-target-is-used/input.jsx
 x Output mismatch
 
@@ -147,37 +101,9 @@ x Output mismatch
 x Output mismatch
 
 
-# legacy-decorators (100/126)
+# legacy-decorators (107/130)
 * oxc/accessor/input.ts
 x Output mismatch
-
-* oxc/metadata/class-expression-via-const/input.ts
-Symbol reference IDs mismatch for "C":
-after transform: SymbolId(0): []
-rebuilt        : SymbolId(0): [ReferenceId(3), ReferenceId(5)]
-Reference symbol mismatch for "C":
-after transform: <None>
-rebuilt        : SymbolId(0) "C"
-Reference flags mismatch for "C":
-after transform: ReferenceId(2): ReferenceFlags(Read | Type)
-rebuilt        : ReferenceId(3): ReferenceFlags(Read)
-Reference symbol mismatch for "C":
-after transform: <None>
-rebuilt        : SymbolId(0) "C"
-Reference flags mismatch for "C":
-after transform: ReferenceId(3): ReferenceFlags(Read | Type)
-rebuilt        : ReferenceId(5): ReferenceFlags(Read)
-Unresolved references mismatch:
-after transform: ["C", "Object", "babelHelpers", "dec"]
-rebuilt        : ["Object", "babelHelpers", "dec"]
-
-* oxc/metadata/nullable-union/input.ts
-Unresolved reference IDs mismatch for "String":
-after transform: [ReferenceId(5), ReferenceId(20)]
-rebuilt        : [ReferenceId(3)]
-Unresolved reference IDs mismatch for "Number":
-after transform: [ReferenceId(9), ReferenceId(21)]
-rebuilt        : [ReferenceId(8)]
 
 * oxc/metadata/typescript-syntax/input.ts
 
@@ -191,14 +117,6 @@ rebuilt        : [ReferenceId(8)]
    `----
   help: Move this after all the overloads
 
-
-* oxc/metadata/unbound-type-reference/input.ts
-Reference flags mismatch for "UnboundTypeReference":
-after transform: ReferenceId(2): ReferenceFlags(Read | Type)
-rebuilt        : ReferenceId(5): ReferenceFlags(Read)
-Reference flags mismatch for "UnboundTypeReference":
-after transform: ReferenceId(3): ReferenceFlags(Read | Type)
-rebuilt        : ReferenceId(7): ReferenceFlags(Read)
 
 * typescript/accessor/decoratorOnClassAccessor3/input.ts
 
@@ -345,12 +263,7 @@ x Output mismatch
 
 
 
-# plugin-styled-components (25/40)
-* minify-comments/input.js
-Unresolved references mismatch:
-after transform: ["x", "y", "z"]
-rebuilt        : ["x", "z"]
-
+# plugin-styled-components (28/42)
 * styled-components/add-identifier-with-top-level-import-paths/input.js
 x Output mismatch
 

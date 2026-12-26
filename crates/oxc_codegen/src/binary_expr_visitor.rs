@@ -334,7 +334,7 @@ impl<'a> BinaryExpressionVisitor<'a> {
                 }
                 // They also join types: `(a < b) | c > /d/` reads as `a<b | c> /d/`.
                 // A chain tells its left side about a closing `>`, to search each operand once.
-                if p.is_typescript {
+                if p.source_type.is_typescript() {
                     self.closer_follows = closer_follows || has_angle(p, e.right(), true);
                     if closer_follows && has_angle(p, e.right(), false) {
                         self.right_precedence = Precedence::Prefix;
@@ -353,7 +353,7 @@ impl<'a> BinaryExpressionVisitor<'a> {
             }
             BinaryishOperator::Binary(
                 operator @ (BinaryOperator::LessThan | BinaryOperator::GreaterThan),
-            ) if p.is_typescript => {
+            ) if p.source_type.is_typescript() => {
                 // `(a < b) > /c/` reads as `a<b> /c/`, and `(a < b) < (c >> /d/)` as
                 // `a<b<c>> /d/`. In `(value as Type) < other`, `<` would extend the type.
                 let is_ambiguous = match e.left() {

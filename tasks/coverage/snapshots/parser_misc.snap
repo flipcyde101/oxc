@@ -1,6 +1,6 @@
 parser_misc Summary:
-AST Parsed     : 218/218 (100.00%)
-Positive Passed: 218/218 (100.00%)
+AST Parsed     : 223/223 (100.00%)
+Positive Passed: 223/223 (100.00%)
 Negative Passed: 380/380 (100.00%)
 
   × TS(1029): 'declare' modifier must precede 'abstract' modifier.
@@ -808,6 +808,22 @@ Negative Passed: 380/380 (100.00%)
    ·   ────
  9 │ }
    ╰────
+
+  × Decorators are not valid here.
+    ╭─[misc/fail/decorated-constructor-overloads.ts:12:15]
+ 11 │ class C {
+ 12 │   constructor(@dec x: number);
+    ·               ────
+ 13 │   constructor(@dec x: number) {}
+    ╰────
+
+  × Decorators are not valid here.
+    ╭─[misc/fail/decorated-constructor-overloads.ts:14:10]
+ 13 │   constructor(@dec x: number) {}
+ 14 │   method(@dec ...args: number[]): void;
+    ·          ────
+ 15 │   method(@dec ...args: number[]) {}
+    ╰────
 
   × Decorators are not valid here.
    ╭─[misc/fail/decorated-constructor.js:2:3]
